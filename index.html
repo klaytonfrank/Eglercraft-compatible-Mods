@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eaglercraft Resource & Mod Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="layout-top">
+  <!-- Full-Screen Incompatibility Overlay -->
+  <div id="incompatibleOverlay" class="incompatible-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="incompatible-content">
+      <h1>NOT COMPATIBLE WITH VERSION</h1>
+      <p id="incompatibleDetails">Selected file type does not match the chosen Eaglercraft version.</p>
+      <button id="dismissOverlayBtn" class="btn btn-light">Dismiss &amp; Go Back</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon">&#9632;</span>
+      <div>
+        <h1>Eaglercraft Resource Hub</h1>
+        <p class="subtitle">Browse Texture Packs &amp; Manage Version-Specific Mods Across All Builds</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="openAddModBtn" class="btn btn-primary">+ Add Mod / Pack</button>
+      <button id="openSettingsBtn" class="btn btn-secondary">&#9881; Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Wrapper -->
+  <div id="workspace" class="workspace top-tabs">
+    <nav id="versionTabs" class="version-tabs" aria-label="Eaglercraft Versions">
+      <button class="tab-btn active" data-version="all">All Versions</button>
+      <button class="tab-btn" data-version="b1.3">Beta 1.3</button>
+      <button class="tab-btn" data-version="b1.7.3">Beta 1.7.3</button>
+      <button class="tab-btn" data-version="1.2.5">1.2.5</button>
+      <button class="tab-btn" data-version="1.5.2">1.5.2</button>
+      <button class="tab-btn" data-version="1.6.4">1.6.4</button>
+      <button class="tab-btn" data-version="1.7.10">1.7.10</button>
+      <button class="tab-btn" data-version="1.8.8">1.8.8</button>
+      <button class="tab-btn" data-version="1.9.4">1.9.4</button>
+      <button class="tab-btn" data-version="1.12.2">1.12.2</button>
+      <button class="tab-btn" data-version="1.16.5">1.16.5</button>
+      <button class="tab-btn" data-version="1.20.4">1.20.4</button>
+      <button class="tab-btn" data-version="26.4">26.4 (Zeus)</button>
+      <button class="tab-btn" data-version="clients">Custom Clients (Resent / Astra / Precision)</button>
+    </nav>
+
+    <main class="main-content">
+      <div class="toolbar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search resource packs, versions, or imported mods..." />
+        <select id="typeFilter" class="select-input">
+          <option value="all">All Items (Packs &amp; Mods)</option>
+          <option value="pack">Resource Packs Only</option>
+          <option value="mod">Mods Only</option>
+        </select>
+      </div>
+
+      <div class="version-info-bar" id="versionInfoBar">
+        Showing resource packs and mods across <strong>all Eaglercraft builds</strong> (Beta 1.3 through 26.4 &amp; Custom Clients).
+      </div>
+
+      <section id="resourceGrid" class="resource-grid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Add Mod / Pack Modal -->
+  <div id="addModModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addModTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="addModTitle">Import Mod or Resource Pack</h2>
+        <button class="close-btn" data-close="addModModal">&times;</button>
+      </div>
+      <form id="addModForm" class="modal-body">
+        <label class="field-label" for="targetVersionSelect">
+          1. Which version do you want to put this in?
+        </label>
+        <select id="targetVersionSelect" class="select-input full-width" required>
+          <option value="" disabled selected>-- Select Target Eaglercraft Version --</option>
+          <option value="b1.3">Eaglercraft Beta 1.3 (Requires .zip or .epk)</option>
+          <option value="b1.7.3">Eaglercraft Beta 1.7.3 (Requires .zip or .epk)</option>
+          <option value="1.2.5">Eaglercraft 1.2.5 (Requires .zip or .epk)</option>
+          <option value="1.5.2">Eaglercraft 1.5.2 (Requires .zip or .epk)</option>
+          <option value="1.6.4">Eaglercraft 1.6.4 (Requires .zip)</option>
+          <option value="1.7.10">Eaglercraft 1.7.10 (Requires .zip or .js)</option>
+          <option value="1.8.8">EaglercraftX 1.8.8 (Requires .js or .zip)</option>
+          <option value="1.9.4">Eaglercraft 1.9.4 (Requires .js or .zip)</option>
+          <option value="1.12.2">Eaglercraft 1.12.2 (Requires .js, .jar, or .zip)</option>
+          <option value="1.16.5">Eaglercraft 1.16.5 (Requires .zip or .js)</option>
+          <option value="1.20.4">Eaglercraft 1.20.4 (Requires .zip or .js)</option>
+          <option value="26.4">Eaglercraft 26.4 Zeus (Requires .lua or .zip)</option>
+          <option value="clients">Custom Clients: Resent / Astra / Precision (Requires .js or .zip)</option>
+        </select>
+
+        <div id="expectedTypeHint" class="hint-box">
+          Select a version above to see its required file extension.
+        </div>
+
+        <label class="field-label" for="importKindSelect">
+          2. Item Type
+        </label>
+        <select id="importKindSelect" class="select-input full-width">
+          <option value="mod">Mod</option>
+          <option value="pack">Resource Pack</option>
+        </select>
+
+        <label class="field-label" for="modFileInput">
+          3. Choose File to Import (Stored for Re-Download)
+        </label>
+        <input type="file" id="modFileInput" class="file-input" required />
+
+        <label class="field-label" for="modNameInput">
+          4. Custom Display Name (Optional)
+        </label>
+        <input type="text" id="modNameInput" class="search-input full-width" placeholder="Leave blank to use file name" />
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="addModModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Verify &amp; Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">App Settings</h2>
+        <button class="close-btn" data-close="settingsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="tabLayoutSelect">
+          Navigation Tabs Orientation
+        </label>
+        <select id="tabLayoutSelect" class="select-input full-width">
+          <option value="top">Horizontal at Top (Default)</option>
+          <option value="left">Vertical Sidebar (Left)</option>
+          <option value="bottom">Horizontal at Bottom</option>
+        </select>
+
+        <label class="field-label" for="themeSelect">
+          Color Theme
+        </label>
+        <select id="themeSelect" class="select-input full-width">
+          <option value="dark">Bedrock Dark</option>
+          <option value="emerald">Creeper Emerald</option>
+          <option value="light">Daylight Crisp</option>
+        </select>
+
+        <div class="modal-footer">
+          <button type="button" id="resetModsBtn" class="btn btn-danger">Clear Imported Files</button>
+          <button type="button" class="btn btn-primary" data-close="settingsModal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
